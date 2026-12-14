@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucas Føller Fænderman</title>
+<style>
+  /* Layout: én profilside, smal midterkolonne, header øverst, opslag i 3 kolonner */
+  :root {
+    --bg: #ffffff;
+    --surface: #f4f5f6;
+    --fg: #14171a;
+    --muted: #66707a;
+    --line: #dfe3e6;
+    --accent: #0a84a6;
+    --accent-ink: #ffffff;
+    --ring-a: #0a84a6;
+    --ring-b: #8fd14f;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1113;
+      --surface: #1a1e21;
+      --fg: #eef1f3;
+      --muted: #9aa5ae;
+      --line: #2a3035;
+      --accent: #3fb6d6;
+      --accent-ink: #06222b;
+      --ring-a: #3fb6d6;
+      --ring-b: #a5e06a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1113;
+    --surface: #1a1e21;
+    --fg: #eef1f3;
+    --muted: #9aa5ae;
+    --line: #2a3035;
+    --accent: #3fb6d6;
+    --accent-ink: #06222b;
+    --ring-a: #3fb6d6;
+    --ring-b: #a5e06a;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.45;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 48px;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .topbar {
+    max-width: 935px;
+    margin: 0 auto;
+    padding-block: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .handle { font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+  .topbar .note {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  main { max-width: 935px; margin: 0 auto; }
+
+  .head {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-block: 28px 20px;
+    justify-items: start;
+  }
+  .headtop { display: flex; align-items: center; gap: 22px; width: 100%; min-width: 0; }
+  .avatar {
+    flex: none;
+    display: block;
+    width: 86px;
+    height: 86px;
+    border: 0;
+    border-radius: 50%;
+    padding: 3px;
+    background: conic-gradient(var(--ring-a), var(--ring-b), var(--ring-a));
+  }
+  .avatar.seen { background: var(--line); }
+  .avatar > div {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+    background: linear-gradient(160deg, #1c5f73, #0a2f3b);
+    display: grid;
+    place-items: center;
+    color: #e8f6fa;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  .id { min-width: 0; }
+  .id h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .id .user { color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-weight: 600;
+    background: var(--surface);
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.primary[aria-pressed="true"] { background: var(--surface); color: var(--fg); }
+
+  .stats {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .stats li { display: flex; flex-direction: column; }
+  .stats b { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .stats span { color: var(--muted); font-size: 13px; }
+
+  .bio { max-width: 52ch; }
+  .bio p { margin: 0 0 2px; }
+  .bio .role { color: var(--muted); }
+  .bio .link { color: var(--accent); font-weight: 600; }
+
+  .highlights {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    padding-block: 8px 22px;
+    scrollbar-width: none;
+  }
+  .highlights::-webkit-scrollbar { display: none; }
+  .hl { flex: none; width: 74px; text-align: center; background: none; border: 0; padding: 0; }
+  .hl i {
+    display: grid;
+    place-items: center;
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 6px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-style: normal;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--accent);
+  }
+  .hl span { font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: clamp(20px, 8vw, 56px);
+    border-top: 1px solid var(--line);
+  }
+  .tab {
+    background: none;
+    border: 0;
+    border-top: 2px solid transparent;
+    margin-top: -1px;
+    padding: 14px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tab[aria-selected="true"] { color: var(--fg); border-top-color: var(--fg); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+  .tile {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 0;
+    padding: 0;
+    background: hsl(var(--h) 45% 32%);
+    color: #fff;
+    text-align: left;
+  }
+  .tile .art { position: absolute; inset: 0; }
+  .tile video.thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .tile.circle .art { background: radial-gradient(circle at 70% 30%, hsl(calc(var(--h) + 30) 80% 62%) 0 22%, transparent 23%), linear-gradient(160deg, hsl(var(--h) 55% 38%), hsl(calc(var(--h) + 20) 60% 18%)); }
+  .tile.stripes .art { background: repeating-linear-gradient(135deg, hsl(var(--h) 55% 40%) 0 14px, hsl(var(--h) 55% 30%) 14px 28px); }
+  .tile.sun .art { background: radial-gradient(circle at 50% 110%, hsl(calc(var(--h) + 40) 85% 60%) 0 38%, transparent 39%), linear-gradient(180deg, hsl(var(--h) 50% 24%), hsl(var(--h) 55% 42%)); }
+  .tile.split .art { background: linear-gradient(90deg, hsl(var(--h) 55% 36%) 50%, hsl(calc(var(--h) + 25) 60% 52%) 50%); }
+  .tile .cap {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    gap: 10px;
+    padding: 18px 8px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(0deg, rgb(0 0 0 / 0.6), transparent);
+  }
+  .tile .vid { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; }
+  .empty { grid-column: 1 / -1; text-align: center; padding: 64px 16px; color: var(--muted); }
+
+  /* Story: altid sort baggrund og hvid tekst, uanset tema */
+  .story {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: #000;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .story[hidden] { display: none; }
+  .story-inner { position: relative; flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 480px; margin: 0 auto; min-height: 0; }
+  .bars { display: flex; gap: 4px; }
+  .bar { flex: 1; height: 2px; background: rgb(255 255 255 / 0.3); overflow: hidden; border-radius: 2px; }
+  .bar i { display: block; height: 100%; width: 0; background: #fff; }
+  .bar.done i { width: 100%; }
+  .bar.on i { animation: fill 5s linear forwards; }
+  @keyframes fill { from { width: 0; } to { width: 100%; } }
+  .who { display: flex; align-items: center; gap: 10px; padding-block: 14px; }
+  .who .mini {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(160deg, #1c5f73, #0a2f3b);
+    font-size: 12px; font-weight: 700;
+  }
+  .who b { font-size: 14px; font-weight: 600; }
+  .who .ago { color: rgb(255 255 255 / 0.65); font-size: 13px; }
+  .who .close { margin-left: auto; background: none; border: 0; color: #fff; font-size: 30px; line-height: 1; padding: 0 6px; }
+  .story .text {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 0 8px 48px;
+    text-align: center;
+    font-size: clamp(22px, 6vw, 30px);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    pointer-events: none;
+  }
+  .zone { position: absolute; top: 56px; bottom: 0; width: 40%; background: none; border: 0; padding: 0; z-index: 2; }
+  .zone.prev { left: 0; }
+  .zone.next { right: 0; width: 60%; }
+  .story .zone:focus-visible { outline-color: #fff; }
+
+  /* Åbnet opslag */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgb(0 0 0 / 0.82);
+    display: grid;
+    place-items: center;
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .lightbox[hidden] { display: none; }
+  .lb-card { width: min(100%, 520px); max-height: 100%; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); border-radius: 12px; overflow: hidden; }
+  .lb-media { background: #000; display: grid; place-items: center; min-height: 0; }
+  .lb-media video { display: block; width: 100%; max-height: 70vh; }
+  .lb-media .tile { width: 100%; }
+  .lb-info { padding: 12px 16px 14px; display: flex; align-items: center; gap: 12px; }
+  .lb-info .t { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+  .lb-info .t b { font-weight: 600; }
+  .lb-info .n { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lb-close { background: var(--surface); border: 0; border-radius: 8px; padding: 6px 12px; font-weight: 600; }
+
+  @media (min-width: 640px) {
+    .head { grid-template-columns: 200px 1fr; gap: 10px 40px; align-items: start; padding-block: 40px 28px; }
+    .headtop { display: contents; }
+    .avatar { width: 150px; height: 150px; grid-row: 1 / span 3; justify-self: center; }
+    .avatar > div { font-size: 44px; }
+    .id h1 { font-size: 24px; }
+    .grid { gap: 20px; }
+  }
+  @media (max-width: 639px) {
+    .stats { width: 100%; justify-content: space-around; border-top: 1px solid var(--line); padding-top: 14px; gap: 12px; }
+    .stats li { align-items: center; text-align: center; }
+    .actions .btn { flex: 1; }
+    .actions { width: 100%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tile .art { transition: transform 0.25s ease; }
+    .tile:hover .art { transform: scale(1.04); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar.on i { animation: none; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="topbar">
+  <span class="handle">lucas.faenderman</span>
+  <span class="note">Fiktiv profil · skoleprojekt</span>
+</div>
+
+<main>
+  <header class="head">
+    <div class="headtop">
+      <button class="avatar" id="avatarBtn" type="button" aria-label="Se Lucas' story"><div>LF</div></button>
+      <div class="id">
+        <h1>Lucas Føller Fænderman</h1>
+        <div class="user">@lucas.faenderman</div>
+        <div class="actions">
+          <button class="btn primary" id="follow" aria-pressed="false">Følg</button>
+          <button class="btn" type="button">Besked</button>
+        </div>
+      </div>
+    </div>
+
+    <ul class="stats" aria-label="Statistik">
+      <li><b>1.284</b><span>opslag</span></li>
+      <li><b>5,6 mio.</b><span>følgere</span></li>
+      <li><b>312</b><span>følger</span></li>
+      <li><b>240 mio.</b><span>likes</span></li>
+    </ul>
+
+    <div class="bio">
+      <p class="role">Streamer og content creator</p>
+      <p>Live hver aften kl. 20. Alle klip ligger i highlights.</p>
+      <p>Samarbejde: send en besked.</p>
+      <p class="link">lucas-faenderman.example</p>
+    </div>
+  </header>
+
+  <div class="highlights" aria-label="Highlights">
+    <button class="hl" type="button"><i>L</i><span>Live</span></button>
+    <button class="hl" type="button"><i>G</i><span>Gevinster</span></button>
+    <button class="hl" type="button"><i>R</i><span>Rejser</span></button>
+    <button class="hl" type="button"><i>Q</i><span>Q&amp;A</span></button>
+    <button class="hl" type="button"><i>S</i><span>Setup</span></button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="all">Opslag</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="video">Videoer</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="tagged">Tagget</button>
+  </div>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+</main>
+
+<div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Story fra lucas.faenderman">
+  <div class="story-inner">
+    <div class="bars" id="bars"></div>
+    <div class="who">
+      <span class="mini" aria-hidden="true">LF</span>
+      <b>lucas.faenderman</b>
+      <span class="ago">2 t.</span>
+      <button class="close" id="storyClose" type="button" aria-label="Luk story">&times;</button>
+    </div>
+    <button class="zone prev" id="storyPrev" type="button" aria-label="Forrige"></button>
+    <button class="zone next" id="storyNext" type="button" aria-label="Næste"></button>
+    <p class="text" id="storyText"></p>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Opslag">
+  <div class="lb-card">
+    <div class="lb-media" id="lbMedia"></div>
+    <div class="lb-info">
+      <div class="t" id="lbText"></div>
+      <span class="n" id="lbNum"></span>
+      <button class="lb-close" id="lbClose" type="button">Luk</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Redigér opslagene her.
+  // h = farvetone, shape = udseende, likes og comments = tal, t = tekst.
+  // Vil du bruge din egen video: skriv src: 'video1.mp4' (filen skal ligge ved siden af index.html).
+  var posts = [
+    { h: 190, shape: 'sun',     likes: 412000, comments: 8300,  t: 'Live i aften',      src: '' },
+    { h: 150, shape: 'circle',  likes: 288000, comments: 5100,  t: 'Ny setup',          src: '' },
+    { h: 205, shape: 'stripes', likes: 531000, comments: 12400, t: 'Klip fra i går',    src: '' },
+    { h: 170, shape: 'split',   likes: 197000, comments: 3900,  t: 'Tak for 5 mio.',    src: '' },
+    { h: 215, shape: 'circle',  likes: 364000, comments: 6700,  t: 'Q&A',               src: '' },
+    { h: 160, shape: 'sun',     likes: 245000, comments: 4200,  t: 'Weekend',           src: '' },
+    { h: 185, shape: 'stripes', likes: 476000, comments: 9800,  t: 'Største gevinst',   src: '' },
+    { h: 140, shape: 'split',   likes: 173000, comments: 2800,  t: 'Bag kameraet',      src: '' },
+    { h: 200, shape: 'circle',  likes: 389000, comments: 7400,  t: 'Stream highlights', src: '' }
+  ];
+  // Tekster i storyen (hver vises i 5 sekunder)
+  var slides = [
+    'Hej. Det her er kun til jer, der er her lige nu.',
+    'Jeg har haft en svær uge. Jeg skriver det sjældent, men jeg stoler på jer.',
+    'Det er jer, der får mig igennem det. Tak. I er som en familie for mig.'
+  ];
+
+  function isVideo(p) { return !!p.src; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + ' mio.';
+    if (n >= 1e3) return Math.round(n / 1e3) + ' t.';
+    return String(n);
+  }
+
+  var heart = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7C12 6.1 13.6 5 15.6 5 19 5 21.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
+  var bubble = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 0-1z"/></svg>';
+  var play = '<svg class="vid" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
+
+  /* ---------- Opslag ---------- */
+  var grid = document.getElementById('grid');
+  var shown = [];
+  function render(tab) {
+    if (tab === 'tagged') {
+      shown = [];
+      grid.innerHTML = '<div class="empty">Ingen tagged opslag endnu.</div>';
+      return;
+    }
+    shown = tab === 'video' ? posts.filter(isVideo) : posts;
+    if (!shown.length) {
+      grid.innerHTML = '<div class="empty">Ingen videoer endnu.</div>';
+      return;
+    }
+    grid.innerHTML = shown.map(function (p, i) {
+      var media = p.src
+        ? '<video class="thumb" src="' + esc(p.src) + '#t=0.1" muted playsinline preload="metadata"></video>'
+        : '<span class="art"></span>';
+      return '<button class="tile ' + p.shape + '" data-i="' + i + '" style="--h:' + p.h + '" aria-label="' + esc(p.t) + ', ' + fmt(p.likes) + ' likes">' +
+        media + (p.src ? play : '') +
+        '<span class="cap"><span>' + heart + ' ' + fmt(p.likes) + '</span><span>' + bubble + ' ' + fmt(p.comments) + '</span></span>' +
+        '</button>';
+    }).join('');
+  }
+  render('all');
+
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.setAttribute('aria-selected', 'false'); });
+      b.setAttribute('aria-selected', 'true');
+      render(b.dataset.tab);
+    });
+  });
+
+  var follow = document.getElementById('follow');
+  follow.addEventListener('click', function () {
+    var on = follow.getAttribute('aria-pressed') === 'true';
+    follow.setAttribute('aria-pressed', String(!on));
+    follow.textContent = on ? 'Følg' : 'Følger';
+  });
+
+  /* ---------- Åbn et opslag ---------- */
+  var lightbox = document.getElementById('lightbox');
+  var lbMedia = document.getElementById('lbMedia');
+  var lastTile = null;
+  grid.addEventListener('click', function (e) {
+    var tile = e.target.closest('.tile');
+    if (!tile) return;
+    var p = shown[Number(tile.dataset.i)];
+    if (!p) return;
+    lastTile = tile;
+    lbMedia.innerHTML = p.src
+      ? '<video src="' + esc(p.src) + '" controls autoplay playsinline></video>'
+      : '<div class="tile ' + p.shape + '" style="--h:' + p.h + '"><span class="art"></span></div>';
+    document.getElementById('lbText').innerHTML = '<b>lucas.faenderman</b> ' + esc(p.t);
+    document.getElementById('lbNum').innerHTML = heart + ' ' + fmt(p.likes) + ' &nbsp; ' + bubble + ' ' + fmt(p.comments);
+    lightbox.hidden = false;
+    document.getElementById('lbClose').focus();
+  });
+  function closePost() {
+    lbMedia.innerHTML = '';
+    lightbox.hidden = true;
+    if (lastTile && document.body.contains(lastTile)) lastTile.focus();
+  }
+  document.getElementById('lbClose').addEventListener('click', closePost);
+  lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closePost(); });
+
+  /* ---------- Story ---------- */
+  var story = document.getElementById('story');
+  var avatarBtn = document.getElementById('avatarBtn');
+  var idx = 0, timer = null;
+  function showStory(i) {
+    idx = i;
+    document.getElementById('bars').innerHTML = slides.map(function (_, k) {
+      return '<div class="bar ' + (k < i ? 'done' : k === i ? 'on' : '') + '"><i></i></div>';
+    }).join('');
+    document.getElementById('storyText').textContent = slides[i];
+    clearTimeout(timer);
+    timer = setTimeout(nextStory, 5000);
+  }
+  function nextStory() { if (idx < slides.length - 1) showStory(idx + 1); else closeStory(); }
+  function prevStory() { showStory(Math.max(0, idx - 1)); }
+  function openStory() {
+    story.hidden = false;
+    document.body.style.overflow = 'hidden';
+    showStory(0);
+    document.getElementById('storyClose').focus();
+  }
+  function closeStory() {
+    clearTimeout(timer);
+    story.hidden = true;
+    document.body.style.overflow = '';
+    avatarBtn.classList.add('seen');
+    avatarBtn.focus();
+  }
+  avatarBtn.addEventListener('click', openStory);
+  document.getElementById('storyClose').addEventListener('click', closeStory);
+  document.getElementById('storyNext').addEventListener('click', nextStory);
+  document.getElementById('storyPrev').addEventListener('click', prevStory);
+
+  document.addEventListener('keydown', function (e) {
+    if (!story.hidden) {
+      if (e.key === 'Escape') closeStory();
+      else if (e.key === 'ArrowRight') nextStory();
+      else if (e.key === 'ArrowLeft') prevStory();
+    } else if (!lightbox.hidden && e.key === 'Escape') {
+      closePost();
+    }
+  });
+</script>
+
+</body>
+</html>
